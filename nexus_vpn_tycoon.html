@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS VPN TYCOON</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--panel2:#1d2942;--line:#2b3a59;--text:#edf3ff;--muted:#9aabc9;--green:#39d98a;--blue:#69a7ff;--orange:#ffbd69;--red:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172746 0,#0b1020 58%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-size:clamp(24px,5vw,36px);font-weight:900;letter-spacing:1px}.sub{color:var(--muted);font-size:12px;letter-spacing:2px}.pill{border:1px solid #236c52;color:var(--green);border-radius:99px;padding:5px 11px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat,.panel,.card{background:linear-gradient(145deg,var(--panel),#111a2c);border:1px solid var(--line);border-radius:16px}.stat{padding:13px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:clamp(19px,3vw,26px)}.green{color:var(--green)}.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.tabs button,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:11px;font-weight:650;cursor:pointer}.tabs button.active,button.primary{background:#2768bd;border-color:#4388e5}.tabs button:hover,button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:not-allowed;filter:none}.panel{padding:18px;margin-top:12px}.panel h2{margin:0 0 12px;font-size:22px}.muted{color:var(--muted)}.notice{background:#1a2942;border:1px solid #304668;padding:12px 14px;border-radius:12px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{padding:15px}.card h3{margin:0 0 5px;font-size:17px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;background:#293752;color:#c9d8f4;margin:3px 3px 3px 0}.tag.ok{background:#153e32;color:#72e6b1}.tag.warn{background:#49351d;color:#ffd18b}.tag.bad{background:#49272e;color:#ff9ba2}.bar{height:9px;border-radius:99px;background:#293752;overflow:hidden;margin:7px 0 12px}.bar span{display:block;height:100%;background:var(--green);border-radius:99px}.bar.blue span{background:var(--blue)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1}.field{display:grid;gap:5px;margin:10px 0}.field label{color:var(--muted);font-size:13px}.field input,.field select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0d1628;color:var(--text)}.choice{display:flex;flex-wrap:wrap;gap:10px}.choice label{background:#0d1628;border:1px solid var(--line);padding:7px 10px;border-radius:9px}.empty{padding:18px;text-align:center;color:var(--muted)}.footer{color:var(--muted);font-size:11px;text-align:center;margin-top:22px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:16px 12px 35px}.panel{padding:14px}.tabs button{flex:1 1 30%;padding:9px 7px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div><div class="brand">NEXUS VPN</div><div class="sub">TYCOON · BUSINESS SIMULATOR</div></div><span class="pill">● КОМПАНИЯ АКТИВНА</span></header>
+  <section class="stats">
+    <div class="stat"><small>Баланс</small><strong class="green" id="money">1 000 ₽</strong></div>
+    <div class="stat"><small>Клиенты</small><strong id="customers">3</strong></div>
+    <div class="stat"><small>Прибыль к сбору</small><strong id="income">830 ₽</strong></div>
+    <div class="stat"><small>Мощность серверов</small><strong id="power">35</strong></div>
+  </section>
+  <nav class="tabs" id="tabs">
+    <button class="active" data-tab="home">Главная</button><button data-tab="servers">Сервера</button><button data-tab="plans">Подписки</button><button data-tab="clients">Клиенты</button><button data-tab="security">Безопасность</button><button data-tab="ads">Реклама</button>
+  </nav>
+  <main id="content"></main>
+  <div class="footer">NEXUS VPN TYCOON · Автосохранение в этом браузере</div>
+</div>
+<script>
+(()=>{
+const initial=()=>({money:1000,servers:[1,2],plans:[{id:1,name:'START',price:80,power:25},{id:2,name:'PRO',price:250,power:25},{id:3,name:'ULTIMATE',price:500,power:35}],users:[{id:1,plan:1,paid:false},{id:2,plan:2,paid:false},{id:3,plan:3,paid:false}],trust:35,security:25,earned:0,nextId:4,upgrades:[],departed:0,notice:'Твоя VPN-компания открыта!'},);
+let state;
+try{state=JSON.parse(localStorage.getItem('nexusTycoonSave'))||initial()}catch{state=initial()}
+let tab='home';
+const servers=[{id:1,name:'Mini',power:10,cost:0,place:'Германия'},{id:2,name:'Basic',power:25,cost:300,place:'Франция'},{id:3,name:'Pro',power:45,cost:700,place:'Нидерланды'},{id:4,name:'Ultra',power:70,cost:1300,place:'США'},{id:5,name:'Titan',power:100,cost:2500,place:'Япония'}];
+const upgrades=[
+{id:1,name:'Антивирусная защита',desc:'Дополнительная игровая защита компании.',price:100,sec:8,trust:1},
+{id:2,name:'Защита от перегрузок',desc:'Повышает устойчивость серверов.',price:180,sec:12,trust:2},
+{id:3,name:'Обнаружение угроз',desc:'Помогает замечать игровые угрозы.',price:250,sec:15,trust:3},
+{id:4,name:'Аудит безопасности',desc:'Комплексная проверка компании.',price:300,sec:18,trust:8},
+{id:5,name:'Защита аккаунтов',desc:'Улучшает защиту аккаунтов клиентов.',price:200,sec:10,trust:6},
+{id:6,name:'Мониторинг серверов',desc:'Контроль состояния серверов.',price:350,sec:20,trust:4},
+{id:7,name:'Центр поддержки',desc:'Повышает доверие клиентов.',price:250,sec:3,trust:15},
+{id:8,name:'Аварийное восстановление',desc:'Помогает восстановиться после игровых сбоев.',price:400,sec:18,trust:10},
+{id:9,name:'Сертификат безопасности',desc:'Улучшает репутацию компании.',price:500,sec:8,trust:20},
+{id:10,name:'Премиальная защита',desc:'Крупное комплексное улучшение.',price:800,sec:30,trust:20}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const power=()=>servers.filter(x=>state.servers.includes(x.id)).reduce((a,x)=>a+x.power,0);
+const eligible=()=>state.plans.filter(p=>p.power<=power());
+const unpaid=()=>state.users.filter(u=>!u.paid);
+const income=()=>unpaid().reduce((a,u)=>a+(state.plans.find(p=>p.id===u.plan)?.price||0),0);
+function save(){localStorage.setItem('nexusTycoonSave',JSON.stringify(state));}
+function notify(s){state.notice=s;save();render();}
+function addClients(n){let options=eligible();if(!options.length){notify('Нет подходящих тарифов. Купи сервер или создай тариф меньшей мощности.');return;}let newUsers=[];for(let i=0;i<n;i++){let p=options[Math.floor(Math.random()*options.length)];newUsers.push({id:state.nextId++,plan:p.id,paid:false});}state.users.push(...newUsers);notify(`Пришло ${n} новых клиентов! Они случайно выбрали тарифы.`);}
+function collect(){let amount=income(),count=unpaid().length;if(!count)return;state.money+=amount;state.earned+=amount;state.users.forEach(u=>u.paid=true);notify(`Получено ${fmt(amount)} ₽ от ${count} клиентов!`);}
+function leave(){if(!state.users.length){notify('Клиентов уже нет.');return;}let count=Math.min(state.users.length,Math.random()<.25?0:1+Math.floor(Math.random()*Math.min(3,state.users.length)));let pool=[...state.users].sort(()=>Math.random()-.5);let ids=new Set(pool.slice(0,count).map(u=>u.id));state.users=state.users.filter(u=>!ids.has(u.id));state.departed+=count;notify(count?`Сегодня ушло ${count} клиентов. Попробуй привлечь новых!`:'Сегодня никто не ушёл!');}
+function card(title,body){return `<article class="card"><h3>${title}</h3>${body}</article>`}
+function render(){
+$('money').textContent=fmt(state.money)+' ₽';$('customers').textContent=state.users.length;$('income').textContent=fmt(income())+' ₽';$('power').textContent=power();
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+let html='';
+if(tab==='home'){
+html=`<section class="panel"><h2>Главная компания</h2><div class="notice">${esc(state.notice)}</div><div class="grid">${card('Всего заработано',`<strong>${fmt(state.earned)} ₽</strong>`)}${card('Ушло клиентов',`<strong>${state.departed}</strong>`)}${card('Безопасность',`<strong>${state.security}/100</strong>`)}${card('Доверие',`<strong>${state.trust}/100</strong>`)}</div><h3 style="margin-top:20px">Сбор оплаты</h3><div style="font-size:30px;font-weight:850;color:var(--green)">${fmt(income())} ₽</div><p class="muted">Каждый клиент оплачивает свою подписку только один раз. После сбора повторно получить оплату за него нельзя.</p><button class="primary" id="collect" ${unpaid().length?'':'disabled'}>Собрать прибыль · ${unpaid().length} клиентов</button> <button id="reset" class="danger">Начать новую игру</button></section>`;
+}else if(tab==='servers'){
+html=`<section class="panel"><h2>Серверы компании</h2><p class="muted">Общая мощность: ${power()}. Мощность купленных серверов суммируется.</p><div class="grid">${servers.map(s=>card(s.name,`<span class="tag">${s.place}</span><span class="tag">Мощность ${s.power}</span><div class="row"><b>${s.cost?fmt(s.cost)+' ₽':'Стартовый'}</b><span class="tag ok">Куплен</span></div>`)).join('')}${servers.filter(s=>!state.servers.includes(s.id)).map(s=>card(s.name,`<span class="tag">${s.place}</span><span class="tag">Мощность ${s.power}</span><div class="row"><b>${fmt(s.cost)} ₽</b><button data-buy-server="${s.id}" ${state.money<s.cost?'disabled':''}>Купить</button></div>`)).join('')}</div></section>`;
+}else if(tab==='plans'){
+html=`<section class="panel"><h2>Подписки</h2><p class="muted">Максимум 4 тарифа. Клиенты случайно выбирают тарифы, которые подходят по мощности.</p><div class="grid">${state.plans.map(p=>card(esc(p.name),`<span class="tag ok">${fmt(p.price)} ₽</span><span class="tag">Мощность ${p.power}</span><p class="muted">Клиентов: ${state.users.filter(u=>u.plan===p.id).length}</p><button data-delete-plan="${p.id}" ${state.users.some(u=>u.plan===p.id)?'disabled':''}>Удалить тариф</button>`)).join('')}</div>${state.plans.length<4?`<h3 style="margin-top:22px">Создать подписку</h3><div class="field"><label>Название тарифа</label><input id="planName" maxlength="24" placeholder="Например, PREMIUM"></div><div class="field"><label>Цена в рублях</label><input id="planPrice" type="number" min="1" value="100"></div><div class="field"><label>Мощность</label><select id="planPower">${[10,25,50,75,100].map(v=>`<option value="${v}" ${v>power()?'disabled':''}>${v}</option>`).join('')}</select></div><button class="primary" id="createPlan">Создать тариф</button>`:'<p class="tag warn">Достигнут лимит: 4 подписки</p>'}</section>`;
+}else if(tab==='clients'){
+html=`<section class="panel"><h2>Клиенты</h2><p class="muted">Всего: ${state.users.length} · Ожидают оплаты: ${unpaid().length} · Ушло за игру: ${state.departed}</p><div class="grid">${state.users.map(u=>{let p=state.plans.find(x=>x.id===u.plan);return card('Клиент №'+u.id,`${p?`<b>${esc(p.name)}</b> · ${fmt(p.price)} ₽`:'Неизвестный тариф'}<p><span class="tag ${u.paid?'ok':'warn'}">${u.paid?'Оплатил':'Ожидает оплаты'}</span></p><button data-remove-user="${u.id}">Удалить клиента</button>`)}).join('')||'<div class="empty">Пока нет клиентов. Запусти рекламу!</div>'}</div><h3 style="margin-top:22px">Привлечь клиентов</h3><p class="muted">Каждый новый клиент случайно выбирает один из доступных тарифов.</p><div class="actions"><button class="primary" id="oneClient" ${eligible().length?'':'disabled'}>Привлечь 1 бесплатно</button><button id="leave" ${state.users.length?'':'disabled'}>Проверить отток</button></div></section>`;
+}else if(tab==='security'){
+html=`<section class="panel"><h2>Центр безопасности</h2><div class="grid">${card('Безопасность',`<b>${state.security}/100</b><div class="bar"><span style="width:${state.security}%"></span></div>`)}${card('Доверие клиентов',`<b>${state.trust}/100</b><div class="bar blue"><span style="width:${state.trust}%"></span></div>`)}</div><p class="muted">Улучшения покупаются один раз. Эффекты повышают показатели компании, максимум — 100.</p><div class="grid">${upgrades.map(o=>card(esc(o.name),`<p class="muted">${o.desc}</p><span class="tag ok">Защита +${o.sec}</span><span class="tag">Доверие +${o.trust}</span><div class="row" style="margin-top:12px"><b>${fmt(o.price)} ₽</b>${state.upgrades.includes(o.id)?'<span class="tag ok">Куплено</span>':`<button data-upgrade="${o.id}" ${state.money<o.price?'disabled':''}>Купить</button>`}</div>`)).join('')}</div></section>`;
+}else if(tab==='ads'){
+html=`<section class="panel"><h2>Рекламная кампания</h2><p class="muted">Реклама приводит новых клиентов. Каждый случайно выбирает подходящую подписку.</p><div class="grid">${card('Небольшая реклама',`<strong>60 ₽</strong><p class="muted">До 3 новых клиентов</p><button class="primary" id="ad3" ${state.money<60||!eligible().length?'disabled':''}>Запустить</button>`)}${card('Большая рекламная кампания',`<strong>120 ₽</strong><p class="muted">До 8 новых клиентов</p><button class="primary" id="ad8" ${state.money<120||!eligible().length?'disabled':''}>Запустить</button>`)}</div>${!eligible().length?'<p class="tag warn">Нет подходящих тарифов — улучши серверы.</p>':''}</section>`;
+}
+$('content').innerHTML=html;
+$('collect')?.addEventListener('click',collect);
+$('reset')?.addEventListener('click',()=>{if(confirm('Начать новую игру? Весь прогресс будет сброшен.')){state=initial();save();render();}});
+document.querySelectorAll('[data-buy-server]').forEach(b=>b.addEventListener('click',()=>{let id=+b.dataset.buyServer,s=servers.find(x=>x.id===id);if(s&&!state.servers.includes(id)&&state.money>=s.cost){state.money-=s.cost;state.servers.push(id);notify(`Куплен сервер ${s.name}!`);}}));
+document.querySelectorAll('[data-delete-plan]').forEach(b=>b.addEventListener('click',()=>{let id=+b.dataset.deletePlan;if(!state.users.some(u=>u.plan===id)){state.plans=state.plans.filter(p=>p.id!==id);notify('Подписка удалена.');}}));
+document.querySelectorAll('[data-remove-user]').forEach(b=>b.addEventListener('click',()=>{let id=+b.dataset.removeUser;state.users=state.users.filter(u=>u.id!==id);notify(`Клиент №${id} удалён.`);}));
+document.querySelectorAll('[data-upgrade]').forEach(b=>b.addEventListener('click',()=>{let o=upgrades.find(x=>x.id===+b.dataset.upgrade);if(o&&!state.upgrades.includes(o.id)&&state.money>=o.price){state.money-=o.price;state.security=Math.min(100,state.security+o.sec);state.trust=Math.min(100,state.trust+o.trust);state.upgrades.push(o.id);notify(`Приобретено улучшение: ${o.name}!`);}}));
+$('oneClient')?.addEventListener('click',()=>addClients(1));
+$('leave')?.addEventListener('click',leave);
+$('ad3')?.addEventListener('click',()=>{state.money-=60;addClients(3);});
+$('ad8')?.addEventListener('click',()=>{state.money-=120;addClients(8);});
+$('createPlan')?.addEventListener('click',()=>{let name=$('planName').value.trim(),price=+$('planPrice').value,power=+$('planPower').value;if(!name||!Number.isFinite(price)||price<=0||power>powerFn()){alert('Проверь название, цену и мощность тарифа.');return;}state.plans.push({id:Math.max(0,...state.plans.map(p=>p.id))+1,name,price,power});notify('Новая подписка создана!');});
+function powerFn(){return power();}
+save();
+}
+$('tabs').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(b){tab=b.dataset.tab;render();}});
+render();
+})();
+</script>
+</body>
+</html>
